@@ -1,0 +1,388 @@
+#include <iostream>
+#include <vector>
+#include <string>
+#include <algorithm>
+#include <sstream>
+
+using namespace std;
+
+
+// =====================================
+//              STUDENT CLASS
+// =====================================
+
+class Student
+{
+private:
+
+    int id;
+    string name;
+    vector<string> courses;
+
+public:
+
+    // Constructor
+    Student(int studentID, string studentName)
+    {
+        id = studentID;
+        name = studentName;
+    }
+
+    // Get Student ID
+    int getID() const
+    {
+        return id;
+    }
+
+    // Get Student Name
+    string getName() const
+    {
+        return name;
+    }
+
+    // Add Course
+    bool addCourse(string courseName)
+    {
+        for (string course : courses)
+        {
+            if (course == courseName)
+            {
+                return false;
+            }
+        }
+
+        courses.push_back(courseName);
+
+        return true;
+    }
+
+    // Delete Course
+    bool deleteCourse(string courseName)
+    {
+        for (int i = 0; i < courses.size(); i++)
+        {
+            if (courses[i] == courseName)
+            {
+                courses.erase(courses.begin() + i);
+
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // Display Student Information
+    void displayStudent() const
+    {
+        cout << "\nStudent ID: " << id << endl;
+        cout << "Student Name: " << name << endl;
+
+        cout << "Courses: ";
+
+        if (courses.empty())
+        {
+            cout << "No courses enrolled.";
+        }
+        else
+        {
+            for (string course : courses)
+            {
+                cout << course << " | ";
+            }
+        }
+
+        cout << "\n---------------------------\n";
+    }
+};
+
+
+// =====================================
+//         STUDENT MANAGER CLASS
+// =====================================
+
+class StudentManager
+{
+private:
+
+    vector<Student> students;
+
+    // Find Student By ID
+    int findStudentIndex(int studentID) const
+    {
+        for (int i = 0; i < students.size(); i++)
+        {
+            if (students[i].getID() == studentID)
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+
+    // Read Integer Safely
+    int readInteger(string message)
+    {
+        string input;
+        int number;
+        char extra;
+
+        while (true)
+        {
+            cout << message;
+            getline(cin, input);
+
+            stringstream ss(input);
+
+            if (ss >> number && !(ss >> extra))
+            {
+                return number;
+            }
+
+            cout << "Invalid input! Please enter a number.\n";
+        }
+    }
+
+
+    // Read Non-Empty Text
+    string readText(string message)
+    {
+        string input;
+
+        while (true)
+        {
+            cout << message;
+            getline(cin, input);
+
+            if (!input.empty())
+            {
+                return input;
+            }
+
+            cout << "Input cannot be empty!\n";
+        }
+    }
+
+
+public:
+
+
+    // =================================
+    //           ADD STUDENT
+    // =================================
+
+    void addStudent()
+    {
+        cout << "\n===== Add Student =====\n";
+
+        int id = readInteger("Enter Student ID: ");
+
+        if (id <= 0)
+        {
+            cout << "ID must be positive!\n";
+            return;
+        }
+
+        if (findStudentIndex(id) != -1)
+        {
+            cout << "Student ID already exists!\n";
+            return;
+        }
+
+        string name = readText("Enter Student Name: ");
+
+        Student newStudent(id, name);
+
+        students.push_back(newStudent);
+
+        cout << "Student added successfully!\n";
+    }
+
+
+    // =================================
+    //          DELETE STUDENT
+    // =================================
+
+    void deleteStudent()
+    {
+        cout << "\n===== Delete Student =====\n";
+
+        int id = readInteger("Enter Student ID: ");
+
+        int index = findStudentIndex(id);
+
+        if (index == -1)
+        {
+            cout << "Student not found!\n";
+            return;
+        }
+
+        students.erase(students.begin() + index);
+
+        cout << "Student deleted successfully!\n";
+    }
+
+
+    // =================================
+    //           ADD COURSE
+    // =================================
+
+    void addCourseToStudent()
+    {
+        cout << "\n===== Add Course =====\n";
+
+        int id = readInteger("Enter Student ID: ");
+
+        int index = findStudentIndex(id);
+
+        if (index == -1)
+        {
+            cout << "Student not found!\n";
+            return;
+        }
+
+        string courseName = readText("Enter Course Name: ");
+
+        bool result = students[index].addCourse(courseName);
+
+        if (result)
+        {
+            cout << "Course added successfully!\n";
+        }
+        else
+        {
+            cout << "This course already exists!\n";
+        }
+    }
+
+
+    // =================================
+    //          DELETE COURSE
+    // =================================
+
+    void deleteCourseFromStudent()
+    {
+        cout << "\n===== Delete Course =====\n";
+
+        int id = readInteger("Enter Student ID: ");
+
+        int index = findStudentIndex(id);
+
+        if (index == -1)
+        {
+            cout << "Student not found!\n";
+            return;
+        }
+
+        string courseName = readText("Enter Course Name: ");
+
+        bool result = students[index].deleteCourse(courseName);
+
+        if (result)
+        {
+            cout << "Course deleted successfully!\n";
+        }
+        else
+        {
+            cout << "Course not found!\n";
+        }
+    }
+
+
+    // =================================
+    //        DISPLAY ALL STUDENTS
+    // =================================
+
+    void displayAllStudents() const
+    {
+        cout << "\n===== All Students =====\n";
+
+        if (students.empty())
+        {
+            cout << "No students available!\n";
+            return;
+        }
+
+        for (const Student& student : students)
+        {
+            student.displayStudent();
+        }
+    }
+
+
+    // =================================
+    //            MAIN MENU
+    // =================================
+
+    void run()
+    {
+        int choice;
+
+        do
+        {
+            cout << "\n================================\n";
+            cout << "     STUDENT MANAGEMENT SYSTEM  \n";
+            cout << "================================\n";
+
+            cout << "1. Add Student\n";
+            cout << "2. Delete Student\n";
+            cout << "3. Add Course to Student\n";
+            cout << "4. Delete Course from Student\n";
+            cout << "5. Display All Students\n";
+            cout << "6. Exit\n";
+
+            cout << "================================\n";
+
+            choice = readInteger("Choose an option: ");
+
+            switch (choice)
+            {
+                case 1:
+                    addStudent();
+                    break;
+
+                case 2:
+                    deleteStudent();
+                    break;
+
+                case 3:
+                    addCourseToStudent();
+                    break;
+
+                case 4:
+                    deleteCourseFromStudent();
+                    break;
+
+                case 5:
+                    displayAllStudents();
+                    break;
+
+                case 6:
+                    cout << "\nThank you for using the system!\n";
+                    cout << "Goodbye!\n";
+                    break;
+
+                default:
+                    cout << "Invalid choice! Try again.\n";
+            }
+
+        } while (choice != 6);
+    }
+
+};
+
+
+// =====================================
+//                MAIN
+// =====================================
+
+int main()
+{
+    StudentManager system;
+
+    system.run();
+
+    return 0;
+}
